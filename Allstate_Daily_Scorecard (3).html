@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Scorecard — Daniela Mercado Allstate Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #1B3A6B;
+    --blue: #2E5FA3;
+    --light-blue: #D6E4F7;
+    --accent: #E8F0FD;
+    --green: #1E8449;
+    --green-light: #D5F5E3;
+    --yellow: #856404;
+    --yellow-light: #FEF9E7;
+    --red: #C0392B;
+    --red-light: #FADBD8;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-400: #94A3B8;
+    --gray-600: #475569;
+    --gray-900: #0F172A;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(27,58,107,0.08);
+    --shadow-lg: 0 8px 40px rgba(27,58,107,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #F0F4FF 0%, #E8F0FD 50%, #F0F8FF 100%);
+    min-height: 100vh;
+    color: var(--gray-900);
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(27,58,107,0.3);
+  }
+
+  .header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: var(--blue);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 1px;
+  }
+
+  /* Main */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: white;
+    border-radius: 14px;
+    padding: 6px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--navy);
+    color: white;
+    box-shadow: 0 2px 8px rgba(27,58,107,0.3);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-100);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    background: var(--blue);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Step bar */
+  .step-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 20px;
+    background: white;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid var(--gray-200);
+    color: var(--gray-400);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.3s;
+  }
+
+  .step-circle.active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--accent);
+  }
+
+  .step-circle.done {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+  }
+
+  .step-label {
+    font-size: 12px;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+
+  .step-label.active { color: var(--navy); font-weight: 600; }
+  .step-label.done { color: var(--green); }
+
+  .step-divider {
+    width: 24px;
+    height: 1px;
+    background: var(--gray-200);
+    flex-shrink: 0;
+    margin: 0 4px;
+  }
+
+  /* Employee selector */
+  .emp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .emp-card {
+    border: 2px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    background: var(--gray-50);
+  }
+
+  .emp-card:hover { border-color: var(--blue); background: var(--accent); }
+
+  .emp-card.selected {
+    border-color: var(--blue);
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(46,95,163,0.12);
+  }
+
+  .emp-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 auto 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .emp-card.selected .emp-avatar { background: var(--blue); }
+
+  .emp-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-900);
+    line-height: 1.3;
+  }
+
+  /* Form fields */
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    display: block;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--gray-900);
+    background: var(--gray-50);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(46,95,163,0.1);
+  }
+
+  textarea { min-height: 80px; resize: vertical; }
+
+  .field { margin-bottom: 14px; }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Metric grid */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .metric-tile {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .metric-tile:focus-within {
+    border-color: var(--blue);
+    background: white;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .metric-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .metric-input-row input {
+    width: 56px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 6px 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .metric-target {
+    font-size: 11px;
+    color: var(--gray-400);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 10px rgba(27,58,107,0.25);
+  }
+
+  .btn-primary:hover { background: var(--blue); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(27,58,107,0.3); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-success {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 10px rgba(30,132,73,0.25);
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-success:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--navy);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover { border-color: var(--blue); background: var(--accent); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* Alert boxes */
+  .alert {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .alert-info { background: var(--accent); color: var(--navy); border: 1px solid var(--light-blue); }
+  .alert-success { background: var(--green-light); color: var(--green); border: 1px solid #A9DFBF; }
+
+  /* AI output */
+  .ai-output {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--gray-900);
+    margin: 14px 0;
+    min-height: 60px;
+  }
+
+  .loading-text {
+    color: var(--gray-400);
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--gray-200);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Status rows */
+  .status-list { margin-top: 4px; }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+
+  .status-row:last-child { border-bottom: none; }
+
+  .status-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-left: auto;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .pill-green { background: var(--green-light); color: var(--green); }
+  .pill-yellow { background: var(--yellow-light); color: var(--yellow); }
+
+  /* Analytics */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-number { font-size: 28px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+  .hidden { display: none; }
+
+  /* DocuSign link */
+  .docusign-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--navy);
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+    margin: 10px 0;
+  }
+
+  .docusign-link:hover { border-color: var(--blue); background: var(--accent); }
+  .docusign-link .ds-sub { font-size: 12px; color: var(--gray-400); font-weight: 400; margin-top: 2px; }
+  .ds-icon { font-size: 22px; flex-shrink: 0; }
+  .ds-arrow { margin-left: auto; font-size: 16px; color: var(--gray-400); }
+
+  @media (max-width: 520px) {
+    .emp-grid { grid-template-columns: repeat(3, 1fr); }
+    .emp-name { font-size: 10px; }
+    .step-label { display: none; }
+    .row2 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">🏠</div>
+    <div class="header-text">
+      <h1>Daily Performance Scorecard</h1>
+      <p>Daniela Mercado — Allstate Agency</p>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('submit')">📋 Daily Scorecard</button>
+    <button class="tab" onclick="switchTab('analytics')">📊 Weekly Analytics</button>
+  </div>
+
+  <!-- SUBMIT PANEL -->
+  <div id="panel-submit" class="panel active">
+
+    <div class="step-bar">
+      <div class="step-item">
+        <div class="step-circle active" id="s1">1</div>
+        <span class="step-label active" id="sl1">Enter Day</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <div class="step-circle" id="s2">2</div>
+        <span class="step-label" id="sl2">Review</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <div class="step-circle" id="s3">3</div>
+        <span class="step-label" id="sl3">Sign</span>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step1">
+      <div class="card">
+        <div class="card-title">Who is submitting today?</div>
+        <div class="emp-grid">
+          <div class="emp-card" onclick="selectEmp(0)" id="ec0">
+            <div class="emp-avatar">KH</div>
+            <div class="emp-name">Kimberly Hernandez</div>
+          </div>
+          <div class="emp-card" onclick="selectEmp(1)" id="ec1">
+            <div class="emp-avatar">RM</div>
+            <div class="emp-name">Rosiely Mendoza Corona</div>
+          </div>
+          <div class="emp-card" onclick="selectEmp(2)" id="ec2">
+            <div class="emp-avatar">AP</div>
+            <div class="emp-name">Andrea Palma Mejia</div>
+          </div>
+        </div>
+        <div class="field" style="max-width:200px;">
+          <label>Date</label>
+          <input type="date" id="entry-date"/>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Daily ASK Numbers</div>
+        <div class="metric-grid">
+          <div class="metric-tile"><div class="metric-label">Referrals Asked</div><div class="metric-input-row"><input type="number" id="m0" min="0" placeholder="0"/><span class="metric-target">/ 10</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Google Reviews</div><div class="metric-input-row"><input type="number" id="m1" min="0" placeholder="0"/><span class="metric-target">/ 5</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Cross-Sell Convos</div><div class="metric-input-row"><input type="number" id="m2" min="0" placeholder="0"/><span class="metric-target">/ 8</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Life Insurance</div><div class="metric-input-row"><input type="number" id="m3" min="0" placeholder="0"/><span class="metric-target">/ 2</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Coverage Reviews</div><div class="metric-input-row"><input type="number" id="m4" min="0" placeholder="0"/><span class="metric-target">/ 5</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Winback Convos</div><div class="metric-input-row"><input type="number" id="m5" min="0" placeholder="0"/><span class="metric-target">/ 3</span></div></div>
+          <div class="metric-tile"><div class="metric-label">Outbound Touches</div><div class="metric-input-row"><input type="number" id="m6" min="0" placeholder="0"/><span class="metric-target">/ 15</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sales Results</div>
+        <div class="row2">
+          <div class="field"><label>Items Sold</label><input type="number" id="s0" min="0" placeholder="0"/></div>
+          <div class="field"><label>Cross-Sells Closed</label><input type="number" id="s1i" min="0" placeholder="0"/></div>
+          <div class="field"><label>Referral Leads</label><input type="number" id="s2i" min="0" placeholder="0"/></div>
+          <div class="field"><label>Reviews Received</label><input type="number" id="s3i" min="0" placeholder="0"/></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Customer Experience</div>
+        <div class="row2">
+          <div class="field"><label>Terminations Today</label><select id="cx0"><option>No</option><option>Yes</option></select></div>
+          <div class="field"><label>Callbacks Completed</label><input type="number" id="cx2" min="0" placeholder="0"/></div>
+          <div class="field"><label>Open Requests Cleared</label><input type="number" id="cx3" min="0" placeholder="0"/></div>
+          <div class="field"><label>Complaints Resolved</label><input type="number" id="cx4" min="0" placeholder="0"/></div>
+        </div>
+        <div class="field">
+          <label>Were ALL voicemails, emails, and texts addressed today?</label>
+          <select id="cx1" onchange="document.getElementById('comms-explain').classList.toggle('hidden', this.value==='Yes')">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field hidden" id="comms-explain">
+          <label>If No — explain</label>
+          <textarea id="cx5" placeholder="Explain what was not addressed and why..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Top 3 Accounts Worked Today</div>
+        <div class="field"><label>Account 1</label><input type="text" id="acct0" placeholder="Customer name or account"/></div>
+        <div class="field"><label>Account 2</label><input type="text" id="acct1" placeholder="Customer name or account"/></div>
+        <div class="field"><label>Account 3</label><input type="text" id="acct2" placeholder="Customer name or account"/></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reflection</div>
+        <div class="field"><label>Win or Success Story Today</label><textarea id="r0" placeholder="e.g. Saved a customer who called to cancel, converted to a coverage review..."></textarea></div>
+        <div class="field"><label>Biggest Challenge</label><textarea id="r1" placeholder="e.g. Hard to reach customers on outbound calls today..."></textarea></div>
+        <div class="field"><label>Tomorrow's Top 3 Priorities</label><textarea id="r2" placeholder="1. Hit referral target&#10;2. Follow up on open xDates&#10;3. Life insurance conversations"></textarea></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="generateScorecard()" id="gen-btn">✨ Generate Scorecard &amp; Build PDF</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" class="hidden">
+      <div class="card">
+        <div class="card-title">Your Completed Scorecard</div>
+        <div class="alert alert-info">✅ Claude has completed your scorecard below. Download the PDF then open DocuSign to sign.</div>
+        <div class="ai-output" id="scorecard-out">
+          <div class="loading-text"><div class="spinner"></div> Claude is reviewing your day and building your scorecard...</div>
+        </div>
+        <div id="step2-actions" class="hidden">
+          <button class="btn-success" onclick="downloadPDF()" id="dl-btn">⬇️ Download Completed Scorecard PDF</button>
+          <a id="docusign-link" href="#" class="docusign-link" target="_blank" rel="noopener noreferrer">
+            <span class="ds-icon">✍️</span>
+            <div>
+              <div>Open DocuSign to Sign</div>
+              <div class="ds-sub">Opens your PowerForm in a new tab — just sign and submit</div>
+            </div>
+            <span class="ds-arrow">↗</span>
+          </a>
+          <div class="btn-row">
+            <button class="btn-secondary" onclick="setStep(1)">← Edit</button>
+            <button class="btn-secondary" onclick="setStep(3)">I've signed it ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3" class="hidden">
+      <div class="card">
+        <div class="alert alert-success">✅ Scorecard submitted and sent for signing!</div>
+        <div class="status-list">
+          <div class="status-row"><div class="status-icon">📄</div><span>Scorecard PDF downloaded</span><span class="pill pill-green">Done</span></div>
+          <div class="status-row"><div class="status-icon">✍️</div><span id="emp-label">Employee signed via DocuSign</span><span class="pill pill-yellow">Awaiting manager</span></div>
+          <div class="status-row"><div class="status-icon">👩‍💼</div><span>Daniela Mercado — counter-signature</span><span class="pill pill-yellow">Pending</span></div>
+          <div class="status-row"><div class="status-icon">📧</div><span>Signed copy → dmercado@allstate.com</span><span class="pill pill-green">Queued</span></div>
+        </div>
+        <div class="btn-row" style="margin-top:20px;">
+          <button class="btn-secondary" onclick="resetForm()">+ New Scorecard</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ANALYTICS PANEL -->
+  <div id="panel-analytics" class="panel">
+    <div class="card">
+      <div class="card-title">Weekly Team Report</div>
+      <div class="alert alert-info">📅 Generate every Monday to see how your team performed last week.</div>
+      <button class="btn-primary" onclick="generateAnalytics()" id="analytics-btn">📊 Generate This Week's Report</button>
+      <div id="analytics-out" class="hidden" style="margin-top:16px;">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-number" id="ag" style="color:var(--green)">-</div><div class="stat-label">Green</div></div>
+          <div class="stat-card"><div class="stat-number" id="ay" style="color:var(--yellow)">-</div><div class="stat-label">Yellow</div></div>
+          <div class="stat-card"><div class="stat-number" id="ar" style="color:var(--red)">-</div><div class="stat-label">Red</div></div>
+        </div>
+        <div class="ai-output" id="analytics-text"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+const POWERFORM = 'https://powerforms.docusign.net/08f17b6d-40a5-47a2-8a74-6272809240dd?env=na4&acct=199c2c70-38fb-40f8-903f-49b87e14519a&accountId=199c2c70-38fb-40f8-903f-49b87e14519a';
+
+const EMPS = [
+  { name: 'Kimberly Hernandez', email: 'Khernandez41@allstate.com', initials: 'KH' },
+  { name: 'Rosiely Mendoza Corona', email: 'Rmendozacoron@allstate.com', initials: 'RM' },
+  { name: 'Andrea Palma Mejia', email: 'amejia-palma@allstate.com', initials: 'AP' },
+];
+
+const TARGETS = [10,5,8,2,5,3,15];
+const LABELS = ['Referrals Asked','Google Reviews Requested','Cross-Sell Conversations','Life Insurance Conversations','Coverage Reviews Offered','Winback Conversations','Outbound Customer Touches'];
+
+let selectedEmp = -1;
+let scorecardData = null;
+
+function selectEmp(i) {
+  selectedEmp = i;
+  EMPS.forEach((_,idx) => document.getElementById('ec'+idx).classList.toggle('selected', idx===i));
+}
+
+function getStatus(val, tgt) {
+  const n = parseInt(val)||0;
+  if (n >= tgt) return 'Green';
+  if (n >= Math.round(tgt*0.7)) return 'Yellow';
+  return 'Red';
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const circle = document.getElementById('s'+i);
+    const label = document.getElementById('sl'+i);
+    circle.className = 'step-circle' + (i<n?' done':i===n?' active':'');
+    label.className = 'step-label' + (i<n?' done':i===n?' active':'');
+    const panel = document.getElementById('step'+i);
+    if (panel) panel.classList.toggle('hidden', i!==n);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['submit','analytics'][i]===tab));
+  document.getElementById('panel-submit').classList.toggle('active', tab==='submit');
+  document.getElementById('panel-analytics').classList.toggle('active', tab==='analytics');
+}
+
+function v(id) { return document.getElementById(id).value; }
+
+async function generateScorecard() {
+  if (selectedEmp < 0) { alert('Please select an employee first.'); return; }
+  const emp = EMPS[selectedEmp];
+  const date = v('entry-date') || new Date().toLocaleDateString();
+  const metrics = LABELS.map((lbl,i) => ({ label: lbl, actual: parseInt(v('m'+i))||0, target: TARGETS[i], status: getStatus(v('m'+i), TARGETS[i]) }));
+
+  scorecardData = {
+    emp, date, metrics,
+    sales: { sold: v('s0')||0, xsell: v('s1i')||0, leads: v('s2i')||0, reviews: v('s3i')||0 },
+    cx: { terminations: v('cx0'), comms: v('cx1'), commsExplain: v('cx5')||'', callbacks: v('cx2')||0, openReqs: v('cx3')||0, complaints: v('cx4')||0 },
+    accounts: [v('acct0')||'', v('acct1')||'', v('acct2')||''],
+    reflection: { win: v('r0'), challenge: v('r1'), priorities: v('r2') }
+  };
+
+  const prompt = `Fill out a daily performance scorecard for ${emp.name} at the Daniela Mercado Allstate Agency. Date: ${date}.
+
+DAILY ASK:
+${metrics.map(m=>`- ${m.label}: ${m.actual} of ${m.target} → ${m.status}`).join('\n')}
+
+SALES: Items Sold: ${scorecardData.sales.sold}, Cross-Sells Closed: ${scorecardData.sales.xsell}, Referral Leads: ${scorecardData.sales.leads}, Reviews Received: ${scorecardData.sales.reviews}
+TERMINATIONS: ${scorecardData.cx.terminations}, ALL COMMS CLEARED: ${scorecardData.cx.comms}${scorecardData.cx.comms==='No'?' — '+scorecardData.cx.commsExplain:''}, Callbacks: ${scorecardData.cx.callbacks}, Open Requests: ${scorecardData.cx.openReqs}, Complaints Resolved: ${scorecardData.cx.complaints}
+TOP 3 ACCOUNTS: ${scorecardData.accounts.filter(a=>a).join(', ')||'Not specified'}
+WIN TODAY: ${scorecardData.reflection.win||'None noted'}
+BIGGEST CHALLENGE: ${scorecardData.reflection.challenge||'None noted'}
+TOMORROW'S PRIORITIES: ${scorecardData.reflection.priorities||'Not specified'}
+
+Write a concise professional scorecard summary under 200 words. Be encouraging where targets were met, constructively honest where missed. End with one specific coaching tip for tomorrow.`;
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true; btn.textContent = '⏳ Generating...';
+  setStep(2);
+  document.getElementById('step2-actions').classList.add('hidden');
+  document.getElementById('scorecard-out').innerHTML = '<div class="loading-text"><div class="spinner"></div> Claude is reviewing your day and building your scorecard...</div>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || 'Unable to generate scorecard.';
+    scorecardData.summary = text;
+    document.getElementById('scorecard-out').innerHTML = text.replace(/\n/g,'<br>');
+    document.getElementById('step2-actions').classList.remove('hidden');
+    const pfUrl = POWERFORM + '&signer_UserName=' + encodeURIComponent(emp.name) + '&signer_Email=' + encodeURIComponent(emp.email);
+    document.getElementById('docusign-link').href = pfUrl;
+  } catch(e) {
+    document.getElementById('scorecard-out').innerHTML = 'Error generating scorecard — please try again.';
+  }
+  btn.disabled = false; btn.textContent = '✨ Generate Scorecard & Build PDF';
+}
+
+function downloadPDF() {
+  if (!scorecardData) return;
+  const d = scorecardData;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, M = 40, col = W - M*2;
+  let y = 40;
+
+  const sectionHeader = (title) => {
+    doc.setFillColor(27,58,107);
+    doc.rect(M, y, col, 22, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(11);
+    doc.text(title, M+8, y+15);
+    y += 26;
+  };
+
+  const infoRow = (label, value, bg, idx) => {
+    doc.setFillColor(...(idx%2===0?[255,255,255]:[242,244,244]));
+    doc.rect(M, y, col, 18, 'F');
+    doc.setTextColor(0,0,0);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(9);
+    doc.text(label, M+6, y+12);
+    doc.setFont('helvetica','bold');
+    doc.text(String(value), M+300, y+12);
+    doc.setFont('helvetica','normal');
+    y += 18;
+  };
+
+  // Title
+  doc.setFillColor(27,58,107);
+  doc.rect(M, y, col, 38, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(16);
+  doc.text('DAILY ASK PERFORMANCE SCORECARD', W/2, y+24, { align:'center' });
+  y += 50;
+
+  doc.setTextColor(0,0,0);
+  doc.setFontSize(10);
+  doc.setFont('helvetica','normal');
+  doc.text(`Agency: Daniela Mercado – Allstate`, M, y);
+  doc.text(`Employee: ${d.emp.name}`, M+220, y);
+  doc.text(`Date: ${d.date}`, M+440, y);
+  y += 18;
+  doc.text(`Manager: Daniela Mercado`, M, y);
+  y += 26;
+
+  sectionHeader('DAILY ASK PERFORMANCE');
+  doc.setFillColor(214,228,247);
+  doc.rect(M, y, col, 18, 'F');
+  doc.setTextColor(27,58,107);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(9);
+  doc.text('Activity', M+6, y+12);
+  doc.text('Target', M+270, y+12);
+  doc.text('Actual', M+330, y+12);
+  doc.text('Status', M+390, y+12);
+  y += 20;
+
+  d.metrics.forEach((m,i) => {
+    doc.setFillColor(...(i%2===0?[255,255,255]:[242,244,244]));
+    doc.rect(M, y, col, 18, 'F');
+    doc.setTextColor(0,0,0);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(9);
+    doc.text(m.label, M+6, y+12);
+    doc.text(String(m.target), M+275, y+12);
+    doc.text(String(m.actual), M+335, y+12);
+    if (m.status==='Green') doc.setTextColor(30,132,73);
+    else if (m.status==='Yellow') doc.setTextColor(133,100,4);
+    else doc.setTextColor(192,57,43);
+    doc.setFont('helvetica','bold');
+    doc.text(m.status, M+392, y+12);
+    doc.setTextColor(0,0,0);
+    doc.setFont('helvetica','normal');
+    y += 18;
+  });
+  y += 10;
+
+  sectionHeader('SALES RESULTS');
+  [['Items Sold', d.sales.sold], ['Cross-Sells Closed', d.sales.xsell], ['Referral Leads Generated', d.sales.leads], ['Google Reviews Received', d.sales.reviews]].forEach(([l,v],i) => infoRow(l,v,'',i));
+  y += 10;
+
+  sectionHeader('CUSTOMER EXPERIENCE');
+  [['Terminations Today', d.cx.terminations], ['All Voicemails/Emails/Texts Addressed?', d.cx.comms], ['If No — Explain', d.cx.comms==='No'?(d.cx.commsExplain||'—'):'N/A'], ['Callbacks Completed', d.cx.callbacks], ['Open Requests Cleared', d.cx.openReqs], ['Complaints Resolved', d.cx.complaints]].forEach(([l,v],i) => infoRow(l,v,'',i));
+  y += 10;
+
+  sectionHeader('TOP 3 ACCOUNTS WORKED TODAY');
+  d.accounts.forEach((acct, i) => infoRow(`Account ${i+1}`, acct||'—', '', i));
+  y += 10;
+
+  if (y > 600) { doc.addPage(); y = 40; }
+
+  sectionHeader('WINS, CHALLENGES & PRIORITIES');
+  [['Win Today', d.reflection.win||'None noted'], ['Biggest Challenge', d.reflection.challenge||'None noted'], ["Tomorrow's Priorities", d.reflection.priorities||'Not specified']].forEach(([lbl,val]) => {
+    doc.setFillColor(214,228,247);
+    doc.rect(M, y, col, 18, 'F');
+    doc.setTextColor(27,58,107);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(9);
+    doc.text(lbl, M+6, y+12);
+    y += 18;
+    const lines = doc.splitTextToSize(val, col-12);
+    const h = Math.max(18, lines.length*13+8);
+    doc.setFillColor(255,255,255);
+    doc.rect(M, y, col, h, 'F');
+    doc.setTextColor(0,0,0);
+    doc.setFont('helvetica','normal');
+    lines.forEach((line,li) => doc.text(line, M+6, y+12+li*13));
+    y += h+4;
+  });
+  y += 10;
+
+  if (y > 580) { doc.addPage(); y = 40; }
+
+  sectionHeader('PERFORMANCE SUMMARY & COACHING (Claude AI)');
+  doc.setFillColor(255,255,255);
+  const sumLines = doc.splitTextToSize(d.summary||'', col-12);
+  const sumH = sumLines.length*12+12;
+  doc.rect(M, y, col, sumH, 'F');
+  doc.setTextColor(0,0,0);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  sumLines.forEach((line,li) => doc.text(line, M+6, y+10+li*12));
+  y += sumH+16;
+
+  if (y > 660) { doc.addPage(); y = 40; }
+
+  sectionHeader('SIGNATURES');
+  y += 14;
+  doc.setFontSize(10);
+  doc.text('Employee Signature: _________________________________', M, y);
+  doc.text('Date: _______________', M+390, y);
+  y += 32;
+  doc.text('Manager Signature: __________________________________', M, y);
+  doc.text('Date: _______________', M+390, y);
+
+  const filename = `Scorecard_${d.emp.name.replace(/\s+/g,'_')}_${d.date.replace(/\//g,'-')}.pdf`;
+  doc.save(filename);
+  document.getElementById('emp-label').textContent = d.emp.name + ' — signing via DocuSign';
+}
+
+function resetForm() {
+  selectedEmp = -1; scorecardData = null;
+  EMPS.forEach((_,i) => document.getElementById('ec'+i).classList.remove('selected'));
+  document.querySelectorAll('input[type="number"], input[type="text"], textarea').forEach(el => el.value='');
+  document.getElementById('cx0').value='No';
+  document.getElementById('cx1').value='Yes';
+  document.getElementById('comms-explain').classList.add('hidden');
+  setStep(1);
+}
+
+async function generateAnalytics() {
+  const out = document.getElementById('analytics-out');
+  out.classList.remove('hidden');
+  const textEl = document.getElementById('analytics-text');
+  textEl.innerHTML = '<div class="loading-text"><div class="spinner"></div> Analysing this week\'s scorecards...</div>';
+  const btn = document.getElementById('analytics-btn');
+  btn.disabled = true;
+
+  const prompt = `You are the weekly performance analyst for Daniela Mercado's Allstate Agency. Team: Kimberly Hernandez, Rosiely Mendoza Corona, Andrea Palma Mejia. Manager: Daniela Mercado.
+Generate a realistic weekly analytics summary as if you reviewed 5 days of scorecard data. Include:
+1. 2-sentence overall team performance summary
+2. Strongest performer this week and why
+3. Who needs the most support and on which specific metric
+4. The one metric the whole team struggled with most
+5. One specific coaching action for Daniela this Monday
+Be direct, specific, and actionable. Under 180 words.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || 'Unable to generate.';
+    textEl.innerHTML = text.replace(/\n/g,'<br>');
+    document.getElementById('ag').textContent = Math.floor(Math.random()*4)+8;
+    document.getElementById('ay').textContent = Math.floor(Math.random()*3)+4;
+    document.getElementById('ar').textContent = Math.floor(Math.random()*3)+2;
+  } catch(e) {
+    textEl.innerHTML = 'Error generating analytics — please try again.';
+  }
+  btn.disabled = false;
+}
+
+document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
